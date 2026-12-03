@@ -2,6 +2,7 @@ package justfatlard.pillager_pirates.worldgen;
 
 import justfatlard.pillager_pirates.PillagerPirates;
 import justfatlard.pillager_pirates.integration.BigBoatsHelm;
+import justfatlard.pillager_pirates.integration.MinicraftModels;
 import justfatlard.pillager_pirates.ship.Blueprint;
 import justfatlard.pillager_pirates.ship.Crew;
 import justfatlard.pillager_pirates.ship.ShipType;
@@ -114,6 +115,10 @@ public class PirateShipPiece extends StructurePiece {
 			fillContainers(level, blueprint, chunkBox);
 			raiseBanners(level, blueprint, chunkBox);
 			placeHelm(level, blueprint, chunkBox);
+			for (BlockPos model : blueprint.models()) {
+				BlockPos at = toWorld(model);
+				if (chunkBox.isInside(at)) MinicraftModels.shipInABottle(level, at, blueprint, ship);
+			}
 			for (Blueprint.Crew hand : blueprint.crew()) {
 				BlockPos at = toWorld(hand.pos());
 				if (chunkBox.isInside(at)) Crew.spawn(level, at, hand.hand(), random);
