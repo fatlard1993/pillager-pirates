@@ -21,6 +21,8 @@ Out on open water there are ships now: whole, afloat, and crewed. They are built
 
 Every ship is drawn from its own seed, so no two are quite alike: the hull and deck woods are paired from a set that leans on dark oak, the wood pillagers build their outposts from; the sails are white or light gray with a dark band; about one in three has sails torn to rags. Each flies the ominous banner at its stern and from every masthead.
 
+With [Minicraft](https://github.com/fatlard1993/minicraft) installed, a pirate sloop and a two-masted brigantine turn up in its dream as miniatures to find.
+
 ## Where to find them
 
 Out at sea. A ship only goes where it would actually float: the water has to be deep enough under the whole hull to clear the keel, and open for a dozen blocks around it, so you will not find one wedged against a beach or moored in a pond. A spot too tight for a galleon gets something smaller instead. Frozen oceans are left alone; any other ocean will do, and a river if it is ever wide enough.
