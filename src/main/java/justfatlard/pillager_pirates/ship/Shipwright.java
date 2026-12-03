@@ -318,6 +318,8 @@ public final class Shipwright {
 		int y = deckY + 1;
 		plan.container(new BlockPos(1, y, zFrom), chest(Direction.SOUTH), CAPTAIN);
 		plan.set(-1, y, zFrom, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+		// The ship in a bottle on the captain's chart table, with Minicraft there to make one.
+		if (y + 1 < roofY) plan.model(new BlockPos(-1, y + 1, zFrom));
 		cabinLantern(0, roofY - 1, zFrom + 1);
 		if (withBed) {
 			int side = hull.halfWidth(deckY, zTo - 2) - 1;

@@ -43,6 +43,8 @@ public final class Blueprint {
 	private final List<Container> containers = new ArrayList<>();
 	private final List<BlockPos> banners = new ArrayList<>();
 	private final List<Crew> crew = new ArrayList<>();
+	/** Spots for a model of the ship itself, where a mod that makes models is there to make one. */
+	private final List<BlockPos> models = new ArrayList<>();
 	private BlockPos helm;
 	private Direction helmFacing = Direction.NORTH;
 
@@ -136,6 +138,14 @@ public final class Blueprint {
 
 	public List<Crew> crew() {
 		return crew;
+	}
+
+	public void model(BlockPos pos) {
+		models.add(pos.immutable());
+	}
+
+	public List<BlockPos> models() {
+		return models;
 	}
 
 	public BoundingBox bounds() {

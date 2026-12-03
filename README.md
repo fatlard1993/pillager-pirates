@@ -21,7 +21,7 @@ Out on open water there are ships now: whole, afloat, and crewed. They are built
 
 Every ship is drawn from its own seed, so no two are quite alike: the hull and deck woods are paired from a set that leans on dark oak, the wood pillagers build their outposts from; the sails are white or light gray with a dark band; about one in three has sails torn to rags. Each flies the ominous banner at its stern and from every masthead.
 
-With [Minicraft](https://github.com/fatlard1993/minicraft) installed, a pirate sloop and a two-masted brigantine turn up in its dream as miniatures to find.
+With [Minicraft](https://github.com/fatlard1993/minicraft) installed, a pirate sloop and a two-masted brigantine turn up in its dream as miniatures to find, and a ship with a captain's cabin keeps a ship in a bottle on the chart table: a miniature of the very ship.
 
 ## Where to find them
 
