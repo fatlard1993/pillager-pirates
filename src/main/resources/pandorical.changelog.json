@@ -3,6 +3,9 @@
     "Pillagers have taken to the sea. Out on open water there are ships now: whole, afloat and crewed, with the plunder still in their chests."
   ],
   "versions": {
+    "1.2.0": [
+      "With Minicraft installed, a ship with a captain's cabin keeps a ship in a bottle on the chart table, a miniature of the very ship, and a pirate sloop and a brigantine turn up in Minicraft's dream as miniatures to find."
+    ],
     "1.1.5": [
       "A demo to play in PvP Dimensions' onboarding, on ground with the structure already standing."
     ],
