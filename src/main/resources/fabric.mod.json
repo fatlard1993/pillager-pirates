@@ -29,6 +29,7 @@
   },
   "suggests": {
     "big-boats-justfatlard": "*",
+    "minicraft-justfatlard": "*",
     "pandorical": "*"
   },
   "custom": {
