@@ -3,6 +3,10 @@
     "Pillagers have taken to the sea. Out on open water there are ships now: whole, afloat and crewed, with the plunder still in their chests."
   ],
   "versions": {
+    "1.2.1": [
+      "Names Minicraft among the mods it works with, so mod lists and stores show the ship in a bottle's companion.",
+      "A mod menu icon: a pillager ship at dusk, dark oak hull, a ragged white sail with a black band, the ominous banner at the stern and the captain in his tricorne on the forecastle."
+    ],
     "1.2.0": [
       "With Minicraft installed, a ship with a captain's cabin keeps a ship in a bottle on the chart table, a miniature of the very ship, and a pirate sloop and a brigantine turn up in Minicraft's dream as miniatures to find."
     ],
