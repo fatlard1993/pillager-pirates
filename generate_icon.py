@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""Generate Pillager Pirates' mod menu icon: a pillager in a tricorne, with an eyepatch.
+"""Generate Pillager Pirates' mod menu icon: a pillager ship under way at
+dusk, side on. A dark oak hull stepped out at the rail, a forecastle and a
+raised stern castle with its cabin window lit; one mast carrying a white sail
+with a black band, torn ragged along its foot; the ominous banner flying from
+the stern. The captain stands on the forecastle in his tricorne and gold-
+trimmed coat. Against an orange sky so it cannot be mistaken for Big Boats'
+white-sailed boat on blue.
 
-The face is vanilla's own pillager, cut from its entity sheet, so it reads as a pillager first;
-what makes it a pirate is drawn on: a black tricorne with a gold edge and a skull on the
-crown, and a patch over one eye. Drawn on a 32-pixel grid because the face needs the room:
-at sixteen the patch and the eye it covers are the same pixel. Deep sea blue behind.
+Everything is at one texture pixel to an icon pixel: the hull, masts and sail
+are vanilla dark oak, log and wool tiled flat; the banner is vanilla's own
+ominous banner, its eight pattern layers dyed and laid as the game lays them;
+the captain is cut front-on from vanilla's pillager sheet with this mod's
+captain overlay drawn over it, box by box as the illager model has them. A
+dark rim round each piece keeps the silhouette at 32px.
 
-Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow, the same script
-generated art approach as the rest of the suite. Deterministic: re-running produces identical
-bytes.
+Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
+the same script generated art approach as the rest of the suite.
+Deterministic: re-running produces identical bytes. Source pixels are read
+straight out of the vanilla Minecraft jar and this mod's own textures.
 
 Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
@@ -21,14 +30,14 @@ import zipfile
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "src/main/resources/assets/pillager-pirates-justfatlard/icon.png")
+ASSETS = os.path.join(HERE, "src/main/resources/assets/pillager-pirates-justfatlard")
+OUT = os.path.join(ASSETS, "icon.png")
 
-CLEAR = (0, 0, 0, 0)
 _JAR = None
 
 
 def minecraft_version():
-    """The version this mod targets, so the sprite is cut from the same jar the
+    """The version this mod targets, so the icon is cut from the same jar the
     mod is built against rather than whatever happens to be cached."""
     path = os.path.join(HERE, "gradle.properties")
     if not os.path.exists(path):
@@ -192,85 +201,193 @@ def write_png(path, pixels):
     print("wrote %s (%dx%d)" % (path, width, height))
 
 
-def scale(pixels, n):
-    """Nearest neighbour only: these are pixel textures, never smooth them."""
-    return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
-
-
-def blank(size=16):
-    return [[CLEAR] * size for _ in range(size)]
-
-
-def stamp(sprite, art, left, top):
-    """Lay art onto the sprite at (left, top); transparent source pixels leave
-    the sprite alone."""
-    for y, row in enumerate(art):
-        for x, px in enumerate(row):
-            if px[3] and 0 <= top + y < len(sprite) and 0 <= left + x < len(sprite[0]):
-                sprite[top + y][left + x] = px
-    return sprite
-
-
-def crop(pixels, left, top, width, height):
-    return [row[left:left + width] for row in pixels[top:top + height]]
-
-
-
-def here(path):
-    """A texture this mod ships, read from the repo rather than the jar."""
-    with open(os.path.join(HERE, path), "rb") as f:
+def own(name):
+    """Read one of this mod's own textures."""
+    with open(os.path.join(ASSETS, "textures", name), "rb") as f:
         return decode_png(f.read())
 
 
-def sample(pixels, width, height):
-    """Nearest neighbour to any size, up or down. Pixel art is never smoothed."""
-    src_h, src_w = len(pixels), len(pixels[0])
-    return [[pixels[y * src_h // height][x * src_w // width] for x in range(width)]
-            for y in range(height)]
+SIZE = 128
+SKY = (0xE0, 0x7A, 0x3C, 0xFF)
+RIM = (0x14, 0x12, 0x18, 0xFF)
+WATER = (0x3F, 0x76, 0xE4)          # vanilla's ocean water tint
+LAMP = ((0xF0, 0xC0, 0x50, 0xFF), (0xC8, 0x90, 0x30, 0xFF))
+SEA_Y = 104                         # waterline
+DECK = 80                           # main deck
+# vanilla's dye colours, and the ominous banner's layers in the order the
+# game builds it (Raid.getOminousBanner)
+DYE = {"white": (0xF9, 0xFF, 0xFE), "light_gray": (0x9D, 0x9D, 0x97),
+       "gray": (0x47, 0x4F, 0x52), "black": (0x1D, 0x1D, 0x21),
+       "cyan": (0x16, 0x9C, 0x9C)}
+OMINOUS = (("base", "white"), ("rhombus", "cyan"), ("stripe_bottom", "light_gray"),
+           ("stripe_center", "gray"), ("border", "light_gray"),
+           ("stripe_middle", "black"), ("half_horizontal", "light_gray"),
+           ("circle", "light_gray"), ("border", "black"))
 
 
-def fill(colour, size=16):
-    return [[colour] * size for _ in range(size)]
+def crop(tex, x, y, w, h):
+    return [row[x:x + w] for row in tex[y:y + h]]
 
 
-def put(sprite, x, y, colour):
-    if 0 <= y < len(sprite) and 0 <= x < len(sprite[0]):
-        sprite[y][x] = colour
+def mirror(tex):
+    return [row[::-1] for row in tex]
 
 
-def rect(sprite, x0, y0, x1, y1, colour):
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            put(sprite, x, y, colour)
+def turn(tex):
+    """A texture turned a quarter, for a log lying on its side."""
+    return [list(row) for row in zip(*tex[::-1])]
 
 
-SEA = (24, 38, 66, 255)
-PATCH, STRAP = (16, 14, 14, 255), (36, 30, 28, 255)
-FELT, GOLD, BONE = (28, 26, 30, 255), (214, 170, 52, 255), (230, 228, 220, 255)
-FACE = (8, 8, 8, 10)     # the illager head's front, on the entity sheet: left, top, width, height
+def tinted(tex, colour):
+    return [[(p[0] * colour[0] // 255, p[1] * colour[1] // 255,
+              p[2] * colour[2] // 255, p[3]) for p in row] for row in tex]
+
+
+def layer():
+    return [[None] * SIZE for _ in range(SIZE)]
+
+
+def tile(lay, x0, y0, x1, y1, tex):
+    """Fill a rectangle with a texture tiled at 1:1 from the icon's origin."""
+    th, tw = len(tex), len(tex[0])
+    for y in range(max(0, y0), min(SIZE, y1)):
+        for x in range(max(0, x0), min(SIZE, x1)):
+            p = tex[y % th][x % tw]
+            if p[3] >= 128:
+                lay[y][x] = p[:3] + (255,)
+
+
+def blit(lay, img, x0, y0):
+    for y, row in enumerate(img):
+        for x, p in enumerate(row):
+            if p[3] >= 128 and 0 <= x0 + x < SIZE and 0 <= y0 + y < SIZE:
+                lay[y0 + y][x0 + x] = p[:3] + (255,)
+
+
+def stamp(canvas, lay, outline=RIM):
+    """Lay a layer over the canvas with a 1px dark line round its shape."""
+    for y in range(SIZE):
+        for x in range(SIZE):
+            if lay[y][x] is not None:
+                canvas[y][x] = lay[y][x]
+            elif outline and any(
+                    0 <= x + dx < SIZE and 0 <= y + dy < SIZE
+                    and lay[y + dy][x + dx] is not None
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                canvas[y][x] = outline
+
+
+def ominous_banner():
+    """The front of the ominous banner, 20x40: each pattern mask from the
+    banner sheet's front face, dyed and blended over the last."""
+    face = [[(0, 0, 0, 0)] * 20 for _ in range(40)]
+    for pattern, dye in OMINOUS:
+        mask = crop(vanilla("entity/banner/%s.png" % pattern), 1, 1, 20, 40)
+        c = DYE[dye]
+        for y in range(40):
+            for x in range(20):
+                p = mask[y][x]
+                if not p[3]:
+                    continue
+                a = p[3] / 255
+                q = face[y][x]
+                face[y][x] = tuple(int(p[i] * c[i] // 255 * a + q[i] * (1 - a))
+                                   for i in range(3)) + (255,)
+    return face
+
+
+def captain():
+    """A pillager wearing this mod's captain overlay, front on, 16x34: the
+    illager model's boxes (head 8x10x8 at 0,0, body 8x12x6 at 16,20, jacket
+    8x20x6 at 0,38, arms 4x12x4 at 40,46, legs 4x12x4 at 0,22), each cut at
+    its front face."""
+    sheet = [row[:] for row in vanilla("entity/illager/pillager.png")]
+    for y, row in enumerate(own("entity/crew/captain.png")):
+        for x, p in enumerate(row):
+            if p[3] >= 128:
+                sheet[y][x] = p
+    img = [[(0, 0, 0, 0)] * 16 for _ in range(34)]
+    leg, arm = crop(sheet, 4, 26, 4, 12), crop(sheet, 44, 50, 4, 12)
+    for part, x, y in ((leg, 4, 22), (mirror(leg), 8, 22),
+                       (crop(sheet, 22, 26, 8, 12), 4, 10),
+                       (crop(sheet, 6, 44, 8, 20), 4, 10),
+                       (arm, 0, 10), (mirror(arm), 12, 10),
+                       (crop(sheet, 8, 8, 8, 10), 4, 0),
+                       (crop(sheet, 26, 2, 2, 4), 7, 6)):
+        for v, row in enumerate(part):
+            for u, p in enumerate(row):
+                if p[3] >= 128 and y + v < 34:
+                    img[y + v][x + u] = p
+    return img
+
+
+def sail_cloth(x, y, top, bottom):
+    """Whether the sail has cloth at (x, y): torn ragged along its foot,
+    with a couple of holes through it."""
+    if bottom - 1 - y < (x * 7) % 5 + (2 if (x // 6) % 2 else 0):
+        return False
+    if 44 <= x < 48 and 44 <= y < 48 or 76 <= x < 79 and 20 <= y < 24:
+        return False
+    return True
 
 
 def build_icon():
-    sprite = fill(SEA, 32)
-    face = sample(crop(vanilla("entity/illager/pillager.png"), *FACE), 16, 20)
-    stamp(sprite, face, 8, 10)
-    rect(sprite, 18, 18, 21, 20, PATCH)
-    for x in range(8, 24):
-        put(sprite, x, 16 + (1 if x < 14 else 0) - (1 if x > 20 else 0), STRAP)
-    rect(sprite, 5, 8, 26, 10, FELT)
-    rect(sprite, 9, 4, 22, 8, FELT)
-    rect(sprite, 11, 3, 20, 3, FELT)
-    rect(sprite, 5, 10, 26, 10, GOLD)
-    put(sprite, 4, 9, FELT)
-    put(sprite, 27, 9, FELT)
-    put(sprite, 3, 8, GOLD)
-    put(sprite, 28, 8, GOLD)
-    for x, y in ((15, 5), (16, 5), (14, 6), (17, 6), (15, 7), (16, 7)):
-        put(sprite, x, y, BONE)
-    return scale(sprite, 4)
+    planks = vanilla("block/dark_oak_planks.png")
+    log = vanilla("block/dark_oak_log.png")
+    beam = turn(log)
+    wool = vanilla("block/white_wool.png")
+    band = vanilla("block/black_wool.png")
+    water = tinted(vanilla("block/water_still.png")[:16], WATER)   # first frame
+
+    canvas = [[SKY] * SIZE for _ in range(SIZE)]
+
+    # the mast and the stern's flagpole, behind everything
+    back = layer()
+    tile(back, 60, 6, 66, DECK, log)
+    tile(back, 101, 2, 104, DECK - 16, log)
+    stamp(canvas, back)
+
+    sail = layer()
+    tile(sail, 34, 10, 92, 14, beam)          # the yard
+    top, bottom = 14, 62
+    for y in range(top, bottom):
+        for x in range(36, 90):
+            if sail_cloth(x, y, top, bottom):
+                t = band if 28 <= y < 36 else wool
+                sail[y][x] = t[y % 16][x % 16][:3] + (255,)
+    stamp(canvas, sail)
+
+    ship = layer()
+    # the hull, stepping in toward the keel
+    for y0, x0, x1 in ((DECK, 6, 122), (DECK + 8, 10, 120),
+                       (DECK + 16, 16, 116), (DECK + 24, 24, 110)):
+        tile(ship, x0, y0, x1, y0 + 8, planks)
+    tile(ship, 6, DECK + 6, 122, DECK + 10, beam)        # the wale
+    tile(ship, 4, DECK - 10, 28, DECK, planks)           # forecastle
+    tile(ship, 4, DECK - 14, 28, DECK - 10, beam)
+    tile(ship, 86, DECK - 18, 124, DECK, planks)         # stern castle
+    tile(ship, 86, DECK - 22, 124, DECK - 18, beam)
+    for x in range(30, 86, 10):                          # rail
+        tile(ship, x, DECK - 8, x + 2, DECK, planks)
+    tile(ship, 28, DECK - 8, 86, DECK - 6, beam)
+    for y in range(DECK - 13, DECK - 6):                 # the cabin window, lit
+        for x in range(98, 106):
+            ship[y][x] = LAMP[0] if (y + x) % 7 else LAMP[1]
+    stamp(canvas, ship)
+
+    flag = layer()
+    blit(flag, ominous_banner(), 104, 4)
+    stamp(canvas, flag)
+
+    crew = layer()
+    blit(crew, captain(), 12, DECK - 14 - 34)
+    stamp(canvas, crew)
+
+    sea = layer()
+    tile(sea, 0, SEA_Y, SIZE, SIZE, water)
+    stamp(canvas, sea, None)
+    return canvas
 
 
 if __name__ == "__main__":
-    icon = build_icon()
-    assert len(icon) == 128 and len(icon[0]) == 128, "mod menu icons are 128x128"
-    write_png(OUT, icon)
+    write_png(OUT, build_icon())
