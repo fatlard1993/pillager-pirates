@@ -22,18 +22,26 @@ dependencies {
 	// build/libs: a pinned name keeps compiling green against a jar an old build left behind,
 	// and says nothing when it does. The tests read its capacity table too, so a ship is held
 	// to the numbers big-boats actually uses.
+	//
+	// Optional at run time only: integration/BigBoatsHelm and the ship tests import its classes, so
+	// building needs it, and a missing checkout or jar is said here by name rather than surfacing as
+	// "package justfatlard.big_boats does not exist".
 	def bigBoatsProperties = file("../big-boats/gradle.properties")
-	if (bigBoatsProperties.exists()) {
-		def bigBoatsVersion = new Properties().with {
-			bigBoatsProperties.withInputStream { load(it) }
-			getProperty("mod_version")
-		}
-		def bigBoatsJar = file("../big-boats/build/libs/big-boats-justfatlard-${bigBoatsVersion}.jar")
-		if (bigBoatsJar.exists()) {
-			compileOnly files(bigBoatsJar)
-			testImplementation files(bigBoatsJar)
-		}
+	if (!bigBoatsProperties.exists()) {
+		throw new GradleException("../big-boats is not checked out beside this mod - it compiles against" +
+			" its API (integration/BigBoatsHelm). Clone github.com/fatlard1993/big-boats next to this one.")
 	}
+	def bigBoatsVersion = new Properties().with {
+		bigBoatsProperties.withInputStream { load(it) }
+		getProperty("mod_version")
+	}
+	def bigBoatsJar = file("../big-boats/build/libs/big-boats-justfatlard-${bigBoatsVersion}.jar")
+	if (!bigBoatsJar.exists()) {
+		throw new GradleException("big-boats ${bigBoatsVersion} is not built. Run `mc-build big-boats`" +
+			" (or ./gradlew build in ../big-boats) first - this mod compiles against its API.")
+	}
+	compileOnly files(bigBoatsJar)
+	testImplementation files(bigBoatsJar)
 
 	// Optional: Pandorical, for the crew's pirate clothes. Compile-only and never bundled, and only
 	// reached behind an isModLoaded check, so the mod still runs without it and vanilla clients
