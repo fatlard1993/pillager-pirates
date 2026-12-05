@@ -97,6 +97,10 @@ Everything about where ships go and what is on them is datapack data under `data
 
 Server-side. The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
 
+## Development
+
+Building, the tests and how a ship is drawn are in [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
