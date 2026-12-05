@@ -8,6 +8,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-client-gametest": [
+			"justfatlard.pillager_pirates.gametest.SmokeTest",
 			"justfatlard.pillager_pirates.gametest.Showcase"
 		]
 	},

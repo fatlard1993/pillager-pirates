@@ -1,5 +1,6 @@
 package justfatlard.pillager_pirates.gametest;
 
+import justfatlard.pandorical.gametest.Pictures;
 import justfatlard.pillager_pirates.ship.Blueprint;
 import justfatlard.pillager_pirates.ship.ShipType;
 import justfatlard.pillager_pirates.ship.Shipwright;
@@ -32,6 +33,8 @@ public final class Showcase implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// Only a picture comes of this, so without -Ppictures its world is not built at all.
+		if (!Pictures.wanted()) return;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			TestServerContext server = world.getServer();
 			TestServerConnection connection = world.getConnection();
