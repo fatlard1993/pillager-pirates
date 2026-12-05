@@ -54,6 +54,14 @@ things a player taking a ship depends on:
   part that lands in each chunk, then fills containers, puts the ominous pattern
   on banners, and spawns the crew whose anchor block is in that chunk.
 
+## With Minicraft
+
+Two structure templates under `data/pillager-pirates-justfatlard/structure/dream/`,
+`pirate_sloop.nbt` and `pirate_brigantine.nbt`, are what Minicraft draws its dream
+miniatures from; nothing reads them without Minicraft. The ship in a bottle is
+`integration/MinicraftModels`, which hands the ship's own blueprint to Minicraft's
+`DreamMiniatures.standAt` by reflection, so there is no build dependency either way.
+
 ## Testing a change
 
 `/place structure pillager-pirates-justfatlard:<ship> <x> <y> <z>` over deep
