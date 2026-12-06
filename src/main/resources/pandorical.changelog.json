@@ -3,6 +3,10 @@
     "Pillagers have taken to the sea. Out on open water there are ships now: whole, afloat and crewed, with the plunder still in their chests."
   ],
   "versions": {
+    "1.2.2": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
+      "The build names a missing or unbuilt big-boats instead of failing on a missing package."
+    ],
     "1.2.1": [
       "Names Minicraft among the mods it works with, so mod lists and stores show the ship in a bottle's companion.",
       "A mod menu icon: a pillager ship at dusk, dark oak hull, a ragged white sail with a black band, the ominous banner at the stern and the captain in his tricorne on the forecastle."
