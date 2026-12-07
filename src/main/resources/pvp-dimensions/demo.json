@@ -1,5 +1,6 @@
 {
   "demo": {
+    "guide": { "name": "Captain Rook", "disguise": "minecraft:pillager" },
     "name": "Pillager Pirates",
     "icon": "minecraft:crossbow",
     "about": [
