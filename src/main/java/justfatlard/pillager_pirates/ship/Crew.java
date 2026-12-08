@@ -51,7 +51,7 @@ public final class Crew {
 		if (!mob.isPersistenceRequired()) return false;
 		BlockPos pos = mob.blockPosition();
 		if (!level.hasChunkAt(pos)) return false;
-		if (!level.structureManager().getStructureWithPieceAt(pos, SHIPS).isValid()) return false;
+		if (level.structureManager().getStructureWithPieceAt(pos, SHIPS) == null) return false;
 		mob.addTag(TAG);
 		return true;
 	}
