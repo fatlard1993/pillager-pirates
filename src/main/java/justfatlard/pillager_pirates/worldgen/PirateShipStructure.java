@@ -8,13 +8,14 @@ import justfatlard.pillager_pirates.ship.Shipwright;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 import java.util.Optional;
 
+import net.minecraft.world.level.block.state.BlockState;
 /**
  * A pillager ship riding on open water.
  *
@@ -106,9 +107,9 @@ public class PirateShipStructure extends Structure {
 	private boolean deepWater(GenerationContext context, BlockPos origin, Rotation heading, int x, int z) {
 		NoiseColumn column = column(context, origin, heading, x, z);
 		int waterTop = origin.getY();
-		if (!column.getBlock(waterTop + 1).isAir()) return false;
+		if (!column.isEmpty(waterTop + 1)) return false;
 		for (int y = waterTop - ship.draft - 1; y <= waterTop; y++) {
-			if (!column.getBlock(y).getFluidState().is(FluidTags.WATER)) return false;
+			if (!water(column, y)) return false;
 		}
 		return true;
 	}
@@ -116,8 +117,13 @@ public class PirateShipStructure extends Structure {
 	private boolean openWater(GenerationContext context, BlockPos origin, Rotation heading, int x, int z) {
 		NoiseColumn column = column(context, origin, heading, x, z);
 		int waterTop = origin.getY();
-		return column.getBlock(waterTop + 1).isAir()
-			&& column.getBlock(waterTop).getFluidState().is(FluidTags.WATER);
+		return column.isEmpty(waterTop + 1) && water(column, waterTop);
+	}
+
+	/** A noise column holds solid ground as null, and only fluids and air as blocks. */
+	private static boolean water(NoiseColumn column, int y) {
+		BlockState block = column.getBlock(y);
+		return block != NoiseColumn.SOLID && block.getFluidState().is(FluidTags.WATER);
 	}
 
 	private NoiseColumn column(GenerationContext context, BlockPos origin, Rotation heading, int x, int z) {
