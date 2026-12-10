@@ -34,8 +34,10 @@ public final class ShipSounds {
 		boolean aboard = false;
 		var structures = player.level().structureManager();
 		for (var structure : structures.getAllStructuresAt(player.blockPosition()).keySet()) {
-			if (structure.type() == ShipStructureRegistration.PIRATE_SHIP
-					&& !structures.getStructureAt(player.blockPosition(), structure).getPieces().isEmpty()) {
+			if (structure.type() != ShipStructureRegistration.PIRATE_SHIP) continue;
+			// Null where the chunk only refers to a ship whose start is elsewhere and not inside it.
+			var start = structures.getStructureAt(player.blockPosition(), structure);
+			if (start != null && !start.getPieces().isEmpty()) {
 				aboard = true;
 				break;
 			}
