@@ -3,6 +3,11 @@
     "Pillagers have taken to the sea. Out on open water there are ships now: whole, afloat and crewed, with the plunder still in their chests."
   ],
   "versions": {
+    "1.2.5": [
+      "Aboard or beside a pirate ship, a Pandorical player with richer ambience on hears the hull creak and the wind in the sails, more in the gusts.",
+      "A pirate ship's hull creaks in old wood, not in the creaking's voice.",
+      "Standing where a pirate ship is only referred to, not built, no longer crashes the server."
+    ],
     "1.2.4": [
       "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
     ],
