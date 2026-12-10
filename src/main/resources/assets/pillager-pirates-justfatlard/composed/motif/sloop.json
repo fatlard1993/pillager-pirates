@@ -1,0 +1,29 @@
+{
+  "sound": "minecraft:block.note_block.banjo",
+  "volume": 0.35,
+  "pitch": 1.0,
+  "release": 0.6,
+  "treble": 0.85,
+  "pattern": [
+    {
+      "delay": 0,
+      "pitch": 1.0,
+      "volume": 1.0
+    },
+    {
+      "delay": 3,
+      "pitch": 1.189,
+      "volume": 1.0
+    },
+    {
+      "delay": 6,
+      "pitch": 1.335,
+      "volume": 1.0
+    },
+    {
+      "delay": 12,
+      "pitch": 1.0,
+      "volume": 0.85
+    }
+  ]
+}
