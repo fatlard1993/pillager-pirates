@@ -18,6 +18,7 @@ public class PillagerPirates implements ModInitializer {
 		// it they are plain pillagers, and nothing else changes.
 		if (FabricLoader.getInstance().isModLoaded("pandorical")) {
 			justfatlard.pillager_pirates.integration.PirateClothes.register();
+			justfatlard.pillager_pirates.integration.ShipSounds.register();
 		}
 		LOGGER.info("Pillager Pirates loaded");
 	}
