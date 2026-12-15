@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/pillager-pirates"
+    "sources": "https://github.com/fatlard1993/pillager-pirates",
+    "issues": "https://github.com/fatlard1993/pillager-pirates/issues"
   },
   "license": "MIT",
   "icon": "assets/pillager-pirates-justfatlard/icon.png",
