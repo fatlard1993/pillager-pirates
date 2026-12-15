@@ -13,13 +13,12 @@
       "Standing where a pirate ship is only referred to, not built, no longer crashes the server."
     ],
     "1.2.4": [
-      "Runs on Minecraft 26.4, and builds against Fabric API 0.169.2 and Loader 0.20.1, the suite's pin."
+      "Runs on Minecraft 26.4."
     ],
     "1.2.3": [
       "The demo's guide is Captain Rook as a pillager, where npcd is installed."
     ],
     "1.2.2": [
-      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin.",
       "The build names a missing or unbuilt big-boats instead of failing on a missing package."
     ],
     "1.2.1": [
@@ -31,9 +30,6 @@
     ],
     "1.1.5": [
       "A demo to play in PvP Dimensions' onboarding, on ground with the structure already standing."
-    ],
-    "1.1.4": [
-      "Drop changelog notes for changes nothing in the game shows."
     ],
     "1.1.1": [
       "The crew's vindicators dress too, as the bosun or the quartermaster, arms crossed or axe raised."
