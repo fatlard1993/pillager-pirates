@@ -4,7 +4,6 @@ Pillagers have taken to the sea.
 
 Out on open water there are ships now: whole, afloat, and crewed. They are built the way the vanilla shipwrecks are, two woods, flared hulls, log masts and yard arms, trapdoor hatches, a raised stern with a cabin in it, but these never sank. Their decks are manned, their holds are dry, and their chests are full of what the crew took from someone else.
 
-
 ## Screenshots
 
 ![A brigantine and a longship afloat: square rig, crow's nest, banners down the sides, crew on deck](brigantine.png)
@@ -29,13 +28,7 @@ Out at sea. A ship only goes where it would actually float: the water has to be 
 
 They are rarer than shipwrecks, roughly one to every 450 blocks of open ocean, and never right beside an ocean monument.
 
-They show up on the horizon: sails, masts and flags stand well clear of the water, and the lanterns on their rails light them after dark. To go straight to one:
-
-```
-/locate structure #pillager-pirates-justfatlard:pirate_ship
-```
-
-or name a particular kind, e.g. `pillager-pirates-justfatlard:galleon`.
+They show up on the horizon: sails, masts and flags stand well clear of the water, and the lanterns on their rails light them after dark.
 
 ## Going aboard
 
@@ -69,7 +62,7 @@ No more come aboard afterwards. A cleared ship stays cleared, and nothing else s
 
 With [Pandorical](https://github.com/fatlard1993/pandorical) on the server and on your client, the crew dresses for the sea. The captain wears a black tricorne edged in gold, an eyepatch and a navy frock coat with gold buttons, cuffs and epaulettes. The deckhands go in spotted bandanas or a banded headscarf, hooped red and white shirts, eyepatches, gold earrings, and a red sash with a bandolier over it. The vindicators dress as the bosun, in a sea-green headscarf, a sleeveless navy and white striped shirt, leather wristbands and a whistle on a gold chain, with an anchor tattooed on each arm; or as the quartermaster, in a black headscarf banded with gold, gold earrings, a leather waistcoat over a linen shirt, a green sash and a strap across the chest. Their clothes look the same whether their arms are crossed or their axe is raised. Each one always wears the same outfit. The evokers keep their robes.
 
-The clothes are drawn over the illagers' own textures, so underneath they are still vanilla pillagers and vindicators, and nothing about how they fight changes. Without Pandorical, on either side, they are plain illagers. The captain's ominous banner still sits on top of the tricorne.
+The clothes are drawn over the illagers' own textures, so underneath they are still vanilla pillagers and vindicators, and nothing about how they fight changes. The captain's ominous banner still sits on top of the tricorne.
 
 ## What they are carrying
 
@@ -84,7 +77,23 @@ All but the supply chests can turn up a sentry armor trim.
 
 Setting foot on a ship earns **Shiver Me Timbers**.
 
-## Changing it
+## For server owners
+
+### Installing
+
+Server-side. The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
+
+### Finding one
+
+To go straight to one:
+
+```
+/locate structure #pillager-pirates-justfatlard:pirate_ship
+```
+
+or name a particular kind, e.g. `pillager-pirates-justfatlard:galleon`.
+
+### Changing it
 
 Everything about where ships go and what is on them is datapack data under `data/pillager-pirates-justfatlard/`, and can be overridden by a datapack of your own:
 
@@ -93,14 +102,10 @@ Everything about where ships go and what is on them is datapack data under `data
 - `loot_table/chests/`: the four chests.
 - `worldgen/structure/<ship>.json`: the `spawn_overrides` there is what keeps ships empty once cleared. Put `minecraft:pillager` in its `spawns` list and a ship keeps itself manned the way an outpost does, at the cost of the odd pillager appearing on top of a sail and dropping into the sea.
 
-## Installing
-
-Server-side. The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
-
-## Development
+### Development
 
 Building, the tests and how a ship is drawn are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## License
+### License
 
 MIT, see [LICENSE](LICENSE).

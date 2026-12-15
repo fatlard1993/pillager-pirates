@@ -2,6 +2,7 @@
   "overview": [
     "Pillagers have taken to the sea. Out on open water there are ships now: whole, afloat and crewed, with the plunder still in their chests."
   ],
+  "group": "The world",
   "versions": {
     "1.2.6": [
       "A Pandorical player's first time aboard each kind of pirate ship plays a few lilting notes of its own, lower and longer the bigger the ship, in place of the plain chime."
