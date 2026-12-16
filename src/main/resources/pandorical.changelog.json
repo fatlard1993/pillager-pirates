@@ -4,6 +4,9 @@
   ],
   "group": "The world",
   "versions": {
+    "1.2.8": [
+      "The first time you find a kind of pirate ship it is named, as Pirate Sloop or Pirate Galleon, where it gave its id."
+    ],
     "1.2.6": [
       "A Pandorical player's first time aboard each kind of pirate ship plays a few lilting notes of its own, lower and longer the bigger the ship, in place of the plain chime."
     ],
