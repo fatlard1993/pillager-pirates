@@ -1,5 +1,7 @@
 # Pillager Pirates
 
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pillager-pirates"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+
 Pillagers have taken to the sea.
 
 Out on open water there are ships now: whole, afloat, and crewed. They are built the way the vanilla shipwrecks are, two woods, flared hulls, log masts and yard arms, trapdoor hatches, a raised stern with a cabin in it, but these never sank. Their decks are manned, their holds are dry, and their chests are full of what the crew took from someone else.
