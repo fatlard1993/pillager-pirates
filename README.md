@@ -1,6 +1,6 @@
 # Pillager Pirates
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pillager-pirates"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/pillager-pirates"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Pillagers have taken to the sea.
 
