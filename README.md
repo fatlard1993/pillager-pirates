@@ -6,8 +6,6 @@ Pillagers have taken to the sea.
 
 Out on open water there are ships now: whole, afloat, and crewed. They are built the way the vanilla shipwrecks are, two woods, flared hulls, log masts and yard arms, trapdoor hatches, a raised stern with a cabin in it, but these never sank. Their decks are manned, their holds are dry, and their chests are full of what the crew took from someone else.
 
-## Screenshots
-
 ![A brigantine and a longship afloat: square rig, crow's nest, banners down the sides, crew on deck](brigantine.png)
 ![The longship close to, oars out and its striped sail up, with the brigantine behind](fleet.png)
 
@@ -46,11 +44,11 @@ The hull is watertight until you make it otherwise. Break a plank below the wate
 
 ## Sailing one home
 
-With [big-boats](https://github.com/fatlard1993/big-boats) installed, every ship has a helm at its wheel, rated for exactly that ship: Tonnage I on a sloop or a longship, Tonnage II on a brigantine, Tonnage III on a galleon. Clear the crew, throw a christening bottle at her, and she is yours to sail.
+With [Big Boats](https://github.com/fatlard1993/big-boats) installed, every ship has a helm at its wheel, rated for exactly that ship: Tonnage I on a sloop or a longship, Tonnage II on a brigantine, Tonnage III on a galleon. Clear the crew, throw a christening bottle at her, and she is yours to sail.
 
 Every ship is built to be taken that way. Each fits the helm it carries with a twentieth of the helm's capacity to spare, so there is room to add something of your own before you set off, and every block of it is joined to the rest, so nothing is left hanging in the air where she used to be. Break the helm and it keeps its rating, like any enchanted helm.
 
-Without big-boats the wheel is simply empty.
+Without Big Boats the wheel is simply empty.
 
 ## The crew
 
@@ -83,7 +81,7 @@ Setting foot on a ship earns **Shiver Me Timbers**.
 
 ### Installing
 
-Server-side. The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
+Server-side, with [Fabric API](https://modrinth.com/mod/fabric-api). The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
 
 ### Finding one
 
