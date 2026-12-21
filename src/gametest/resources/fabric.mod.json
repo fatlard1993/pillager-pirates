@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.pillager_pirates.gametest.Motifs",
 			"justfatlard.pillager_pirates.gametest.SmokeTest",
-			"justfatlard.pillager_pirates.gametest.Showcase"
+			"justfatlard.pillager_pirates.gametest.Showcase",
+			"justfatlard.pillager_pirates.gametest.ShipSoundsAboard"
 		]
 	},
 	"depends": {
