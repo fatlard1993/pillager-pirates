@@ -5,6 +5,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -48,12 +49,42 @@ class ShipTest {
 		int allowed = capacity - capacity / 20;
 		int largest = 0;
 		for (long seed = 0; seed < SEEDS; seed++) {
-			largest = Math.max(largest, solid(Shipwright.draw(type, seed)).size() + 1);
+			Blueprint plan = Shipwright.draw(type, seed);
+			// The helm, and with Block Cannon a rail over each gun where a sloop had none.
+			largest = Math.max(largest, solid(plan).size() + 1 + plan.guns().size());
 		}
 		System.out.printf("%s: largest %d of %d (Tonnage %d)%n", type.id, largest, capacity, type.tonnage);
 		assertTrue(largest <= allowed,
 			type.id + " reaches " + largest + " blocks with its helm; a Tonnage " + type.tonnage
 				+ " helm holds " + capacity + ", and " + allowed + " leaves room to build on");
+	}
+
+	/**
+	 * Every gun stands in the rail with rail over it, open air outboard to fire through, and a floor
+	 * inboard for whoever serves it. The crew must not be able to climb out over one.
+	 */
+	@ParameterizedTest
+	@EnumSource(ShipType.class)
+	void everyGunIsInTheRailWithAClearWayOut(ShipType type) {
+		for (long seed = 0; seed < SEEDS; seed++) {
+			Blueprint plan = Shipwright.draw(type, seed);
+			assertTrue(plan.guns().size() >= 2, type.id + " has " + plan.guns().size() + " guns");
+			for (Blueprint.Gun gun : plan.guns()) {
+				String where = type.id + " seed " + seed + " gun at " + gun.pos().toShortString();
+				assertTrue(solid(plan).contains(gun.pos()), where + " stands in no rail");
+				assertFalse(plan.containers().stream().anyMatch(box -> box.pos().equals(gun.pos())), where + " takes a chest's place");
+				assertFalse(Shipwright.railOver(plan, gun).isAir(), where + " has no rail over it");
+				for (int out = 1; out <= 4; out++) {
+					BlockPos ahead = gun.pos().relative(gun.out(), out);
+					assertTrue(plan.isOpen(ahead.getX(), ahead.getY(), ahead.getZ()), where + " fires into " + ahead.toShortString());
+				}
+				BlockPos under = gun.pos().relative(gun.out()).below();
+				assertFalse(plan.get(under.getX(), under.getY(), under.getZ()).is(Blocks.LADDER), where + " blocks the way aboard");
+				BlockPos inboard = gun.pos().relative(gun.out(), -1);
+				assertTrue(plan.isOpen(inboard.getX(), inboard.getY(), inboard.getZ()), where + " has nowhere to stand behind it");
+				assertTrue(solid(plan).contains(inboard.below()), where + " has no deck behind it");
+			}
+		}
 	}
 
 	/** Everything a helm's flood fill would reach from the keel is everything there is. */

@@ -2,5 +2,11 @@
   "structure.pillager-pirates-justfatlard.sloop": "Pirate Sloop",
   "structure.pillager-pirates-justfatlard.longship": "Pirate Longship",
   "structure.pillager-pirates-justfatlard.brigantine": "Pirate Brigantine",
-  "structure.pillager-pirates-justfatlard.galleon": "Pirate Galleon"
+  "structure.pillager-pirates-justfatlard.galleon": "Pirate Galleon",
+  "gamerule.pillager-pirates-justfatlard.ships_fire_on_players": "Pirate ships fire on players",
+  "gamerule.pillager-pirates-justfatlard.ships_fire_on_players.description": "With Block Cannon installed, a pirate ship's crew fires her guns at players who come near.",
+  "gamerule.pillager-pirates-justfatlard.ships_attack_villages": "Pirates attack villages and tradeships",
+  "gamerule.pillager-pirates-justfatlard.ships_attack_villages.description": "With Block Cannon installed, a pirate sloop now and then comes in to attack a village by the water or a villager tradeship while a player is there.",
+  "pillager-pirates.raid.coming": "A pirate ship has come in",
+  "pillager-pirates.raid.called_off": "The pirates have struck, and call it off"
 }

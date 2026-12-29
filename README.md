@@ -17,12 +17,14 @@ Out on open water there are ships now: whole, afloat, and crewed. They are built
 - **Nobody despawns, and no more come aboard afterwards.** A cleared ship stays cleared.
 - **A captain** counts as a raid captain: killing one drops an ominous bottle.
 - **With [Big Boats](https://github.com/fatlard1993/big-boats)**, clear the crew, throw a christening bottle at her, and she is yours to sail.
+- **With [Block Cannon](https://github.com/fatlard1993/block-cannon)**, her crew fires on you as you come near, and now and then a sloop comes in to attack a village by the water or a villager tradeship.
 
 ## Learn more
 
 - [The four ships](docs/ships.md): each ship's size, rig, decks and crew, how no two are alike, and the miniatures [Minicraft](https://github.com/fatlard1993/minicraft) keeps of them.
 - [Finding, boarding and sailing one home](docs/finding-and-boarding.md): where ships go, the ladders and hatches aboard, and the helm each carries for Big Boats.
 - [The crew and their plunder](docs/crew-and-plunder.md): the captain and the evoker, the pirate clothes Pandorical draws, and what each chest holds.
+- [Guns and attacks](docs/guns-and-attacks.md): what Block Cannon adds, how an attack goes, who is never killed, and the two game rules that switch them off.
 - [Changing it](docs/changing-it.md): for server owners, the datapack files for where ships go and what is on them.
 
 ## For server owners

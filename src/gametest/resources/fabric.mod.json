@@ -12,7 +12,8 @@
 			"justfatlard.pillager_pirates.gametest.SmokeTest",
 			"justfatlard.pillager_pirates.gametest.NoWaitForLand",
 			"justfatlard.pillager_pirates.gametest.Showcase",
-			"justfatlard.pillager_pirates.gametest.ShipSoundsAboard"
+			"justfatlard.pillager_pirates.gametest.ShipSoundsAboard",
+			"justfatlard.pillager_pirates.gametest.GunsAndRaids"
 		]
 	},
 	"depends": {

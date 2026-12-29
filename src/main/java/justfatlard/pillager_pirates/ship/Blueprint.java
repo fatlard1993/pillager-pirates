@@ -36,6 +36,9 @@ public final class Blueprint {
 
 	public record Crew(BlockPos pos, Hand hand) {}
 
+	/** A cannon in the rail, and the way out over the water from it. */
+	public record Gun(BlockPos pos, Direction out) {}
+
 	/** The blocks themselves rather than the wool tag: tags are not bound until a world loads. */
 	private static final Set<Block> CANVAS = Set.copyOf(Blocks.WOOL.asList());
 
@@ -45,6 +48,7 @@ public final class Blueprint {
 	private final List<Crew> crew = new ArrayList<>();
 	/** Spots for a model of the ship itself, where a mod that makes models is there to make one. */
 	private final List<BlockPos> models = new ArrayList<>();
+	private final List<Gun> guns = new ArrayList<>();
 	private BlockPos helm;
 	private Direction helmFacing = Direction.NORTH;
 
@@ -87,6 +91,18 @@ public final class Blueprint {
 	public void helm(BlockPos pos, Direction facing) {
 		helm = pos.immutable();
 		helmFacing = facing;
+	}
+
+	/**
+	 * Where a Block Cannon goes, in place of the rail there. Like the helm, not a block here: the ship is
+	 * drawn the same whether or not Block Cannon is installed.
+	 */
+	public void gun(BlockPos pos, Direction out) {
+		guns.add(new Gun(pos.immutable(), out));
+	}
+
+	public List<Gun> guns() {
+		return guns;
 	}
 
 	public BlockPos helm() {

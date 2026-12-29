@@ -38,6 +38,24 @@ things a player taking a ship depends on:
   through anything waterloggable, since the sea waterlogs such a block the first
   time the water beside it updates.
 
+`./gradlew runClientGameTest -Ptest.level=full` also tries the guns and a whole attack,
+from the horn to the empty water. That needs Block Cannon in the game: pass a folder with
+its jar and Pandorical's as `-Ptest.addMods=<folder>`. With Village Quests' jar there too,
+it checks that a villager or golem killed by a pirate costs nobody standing. The first line
+the test prints says which of them it found.
+
+## Guns and attacks
+
+`integration/ShipGuns` is the crew at the guns, `integration/Raids` the attacks, and
+`integration/RaidLog` what a world remembers of them. All three name Block Cannon's classes
+and are only reached with it loaded; `QuestWork` is the same for Village Quests. Both jars
+are found by the version each neighbour's `gradle.properties` declares, so build them first.
+
+An attack is a sloop written by the same piece worldgen uses (`PirateShipPiece.launch`) and
+taken away by drawing her again from her seed (`clearAway`). Ask `Land.ready` before reading
+any block that might not be loaded: the game's own `hasChunkAt` says yes to a chunk that is
+only on its way, and reading it then holds the server.
+
 ## How a ship gets built
 
 - `ship/Shipwright` draws a whole ship into a `Blueprint` from its type and a

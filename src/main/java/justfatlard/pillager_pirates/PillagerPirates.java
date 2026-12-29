@@ -20,6 +20,12 @@ public class PillagerPirates implements ModInitializer {
 			justfatlard.pillager_pirates.integration.PirateClothes.register();
 			justfatlard.pillager_pirates.integration.ShipSounds.register();
 		}
+		// Optional: guns in the rails and a crew that fires them, with Block Cannon installed.
+		if (FabricLoader.getInstance().isModLoaded("block-cannon-justfatlard")) {
+			PirateRules.register();
+			justfatlard.pillager_pirates.integration.ShipGuns.register();
+			justfatlard.pillager_pirates.integration.Raids.register();
+		}
 		LOGGER.info("Pillager Pirates loaded");
 	}
 }

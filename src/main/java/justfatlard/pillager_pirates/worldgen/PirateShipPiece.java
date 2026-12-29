@@ -3,6 +3,7 @@ package justfatlard.pillager_pirates.worldgen;
 import justfatlard.pillager_pirates.PillagerPirates;
 import justfatlard.pillager_pirates.integration.BigBoatsHelm;
 import justfatlard.pillager_pirates.integration.MinicraftModels;
+import justfatlard.pillager_pirates.integration.ShipGuns;
 import justfatlard.pillager_pirates.ship.Blueprint;
 import justfatlard.pillager_pirates.ship.Crew;
 import justfatlard.pillager_pirates.ship.ShipType;
@@ -11,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.raid.Raid;
@@ -19,6 +21,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -26,11 +29,14 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * One ship, written into the world a chunk at a time.
@@ -85,7 +91,7 @@ public class PirateShipPiece extends StructurePiece {
 	 * structure's water soundings go through this too, so they sample the water the ship will actually
 	 * be written into.
 	 */
-	static BlockPos toWorld(BlockPos origin, Rotation heading, ShipType ship, BlockPos local) {
+	public static BlockPos toWorld(BlockPos origin, Rotation heading, ShipType ship, BlockPos local) {
 		return origin.offset(local.offset(0, 0, -ship.length / 2).rotate(heading));
 	}
 
@@ -115,6 +121,7 @@ public class PirateShipPiece extends StructurePiece {
 			fillContainers(level, blueprint, chunkBox);
 			raiseBanners(level, blueprint, chunkBox);
 			placeHelm(level, blueprint, chunkBox);
+			placeGuns(level, blueprint, chunkBox);
 			for (BlockPos model : blueprint.models()) {
 				BlockPos at = toWorld(model);
 				if (chunkBox.isInside(at)) MinicraftModels.shipInABottle(level, at, blueprint, ship);
@@ -155,9 +162,71 @@ public class PirateShipPiece extends StructurePiece {
 			// checked the same way, and one with nothing behind it goes rather than floating.
 			Block block = state.getBlock();
 			if (block instanceof FenceBlock || block instanceof IronBarsBlock || block instanceof LadderBlock) {
-				level.getChunk(at).markPosForPostProcessing(at);
+				joinLater(level, at);
 			}
 		}
+	}
+
+	/** Leaves it to a chunk still being made to join this to its neighbours. In a finished one {@link #launch} has done it. */
+	public static void joinLater(WorldGenLevel level, BlockPos at) {
+		if (level.getChunk(at) instanceof ProtoChunk chunk) chunk.markPosForPostProcessing(at);
+	}
+
+	/** Sets a whole ship down in a world already made, where the caller has seen that she fits. */
+	public static BoundingBox launch(ServerLevel level, ShipType ship, BlockPos origin, Rotation heading, long seed) {
+		Blueprint plan = Shipwright.draw(ship, seed);
+		PirateShipPiece piece = new PirateShipPiece(ship, origin, heading, seed, plan);
+		BoundingBox box = piece.getBoundingBox();
+		piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), box, ChunkPos.containing(origin), origin);
+		for (BlockPos at : piece.touched(plan)) {
+			BlockState state = level.getBlockState(at);
+			Block block = state.getBlock();
+			if (!(block instanceof FenceBlock || block instanceof IronBarsBlock || block instanceof LadderBlock)) continue;
+			level.setBlock(at, Block.updateFromNeighbourShapes(state, level, at), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+		return box;
+	}
+
+	/** Takes her away again, dropping nothing: the water closes over, and whatever somebody has built on her stays. */
+	public static void clearAway(ServerLevel level, ShipType ship, BlockPos origin, Rotation heading, long seed) {
+		Blueprint plan = Shipwright.draw(ship, seed);
+		PirateShipPiece piece = new PirateShipPiece(ship, origin, heading, seed, plan);
+		// The shape is called known so that her ladders and lanterns do not fall off, and drop, as what they hang on goes.
+		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+		Set<BlockPos> fitted = piece.fittings(plan);
+		for (BlockPos at : piece.touched(plan)) {
+			BlockState stands = level.getBlockState(at);
+			BlockState drawn = plan.blocks().get(toShip(origin, heading, ship, at));
+			if (!fitted.contains(at) && (drawn == null || !stands.is(drawn.getBlock()))) continue;
+			BlockState after = at.getY() <= origin.getY() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+			if (stands != after) level.setBlock(at, after, flags);
+		}
+	}
+
+	/** Where other mods' parts of her go: the helm, the guns, and the rail over each. */
+	private Set<BlockPos> fittings(Blueprint plan) {
+		Set<BlockPos> all = new HashSet<>();
+		if (plan.helm() != null) all.add(toWorld(plan.helm()));
+		for (Blueprint.Gun gun : plan.guns()) {
+			all.add(toWorld(gun.pos()));
+			all.add(toWorld(gun.pos().above()));
+		}
+		return all;
+	}
+
+	private Set<BlockPos> touched(Blueprint plan) {
+		Set<BlockPos> all = fittings(plan);
+		plan.blocks().keySet().forEach(local -> all.add(toWorld(local)));
+		return all;
+	}
+
+	/** {@link #toWorld} the other way. */
+	static BlockPos toShip(BlockPos origin, Rotation heading, ShipType ship, BlockPos at) {
+		return at.subtract(origin).rotate(switch (heading) {
+			case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+			case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+			default -> heading;
+		}).offset(0, 0, ship.length / 2);
 	}
 
 	private void fillContainers(WorldGenLevel level, Blueprint blueprint, BoundingBox chunkBox) {
@@ -177,6 +246,14 @@ public class PirateShipPiece extends StructurePiece {
 		BlockPos at = toWorld(blueprint.helm());
 		if (!chunkBox.isInside(at)) return;
 		BigBoatsHelm.place(level, at, heading.rotate(blueprint.helmFacing()), ship.tonnage);
+	}
+
+	private void placeGuns(WorldGenLevel level, Blueprint blueprint, BoundingBox chunkBox) {
+		if (!FabricLoader.getInstance().isModLoaded("block-cannon-justfatlard")) return;
+		for (Blueprint.Gun gun : blueprint.guns()) {
+			BlockPos at = toWorld(gun.pos());
+			if (chunkBox.isInside(at)) ShipGuns.place(level, at, heading.rotate(gun.out()), Shipwright.railOver(blueprint, gun).rotate(heading));
+		}
 	}
 
 	private void raiseBanners(WorldGenLevel level, Blueprint blueprint, BoundingBox chunkBox) {

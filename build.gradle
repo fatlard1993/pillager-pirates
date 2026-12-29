@@ -12,6 +12,9 @@ base {
 repositories {
 }
 
+// The neighbours the game tests name too.
+def neighbours = files()
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -61,6 +64,24 @@ dependencies {
 		throw new GradleException("pillager-pirates compiles against pandorical. Build pandorical first.")
 	}
 	compileOnly files(pandoricalJar)
+
+	// Optional: Block Cannon, for the guns and the attacks, and Village Quests, to leave alone a villager
+	// somebody has work with. Both compile-only and behind an isModLoaded check, by the version each declares.
+	[["block-cannon", file("../block-cannon/gradle.properties")], ["village-quests", file("../village-quests/gradle.properties")]].each { neighbour, properties ->
+		if (!properties.exists()) {
+			throw new GradleException("../${neighbour} is not checked out beside this mod, and it compiles against its API.")
+		}
+		def declared = new Properties().with {
+			properties.withInputStream { load(it) }
+			it
+		}
+		def jar = file("../${neighbour}/build/libs/${declared.archives_base_name ?: declared.mod_id}-${declared.mod_version.trim()}.jar")
+		if (!jar.exists()) {
+			throw new GradleException("${neighbour} ${declared.mod_version} is not built. Run `mc-build ${neighbour}` first - this mod compiles against its API.")
+		}
+		compileOnly files(jar)
+		neighbours.from(jar)
+	}
 
 	testImplementation "org.junit.jupiter:junit-jupiter:5.12.2"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -148,6 +169,15 @@ fabricApi {
 		enableClientGameTests = true
 		eula = true
 	}
+}
+
+dependencies {
+	gametestCompileOnly neighbours
+}
+
+// Other mods to load beside this one in the test game: -Ptest.addMods=<a folder of jars>.
+tasks.matching { it.name == "runClientGameTest" }.configureEach {
+	if (project.hasProperty("test.addMods")) systemProperty("fabric.addMods", project.property("test.addMods"))
 }
 
 // Pandorical's test kit, Pictures included.

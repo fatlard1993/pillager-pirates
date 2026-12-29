@@ -87,6 +87,7 @@ public final class Shipwright {
 			case BRIGANTINE -> brigantine();
 			case GALLEON -> galleon();
 		}
+		guns();
 		plan.pruneLooseCanvas(new BlockPos(0, type.keelY(), type.length / 2));
 		return plan;
 	}
@@ -436,6 +437,35 @@ public final class Shipwright {
 					.setValue(TrapDoorBlock.OPEN, true));
 			}
 		}
+	}
+
+	/**
+	 * A pair of guns at each of these stations, one a side, standing in the rail on the main deck. Clear of
+	 * the gangway, the lanterns and, on the longship, the shields and oars. Nothing here is random: a ship
+	 * half written before there were guns has to draw the rest of herself the same.
+	 */
+	private void guns() {
+		int[] stations = switch (type) {
+			case SLOOP -> new int[] {9};
+			case LONGSHIP -> new int[] {11};
+			case BRIGANTINE -> new int[] {11, 16};
+			case GALLEON -> new int[] {11, 17, 21};
+		};
+		for (int z : stations) {
+			int w = hull.halfWidth(deckY, z);
+			plan.gun(new BlockPos(w, deckY + 1, z), Direction.EAST);
+			plan.gun(new BlockPos(-w, deckY + 1, z), Direction.WEST);
+		}
+	}
+
+	/**
+	 * What goes over a gun so nobody climbs out across it: the rail that is there, or on a sloop, whose
+	 * rail is only one high, the rail the gun stands in.
+	 */
+	public static BlockState railOver(Blueprint plan, Blueprint.Gun gun) {
+		BlockPos over = gun.pos().above();
+		BlockState rail = plan.get(over.getX(), over.getY(), over.getZ());
+		return rail.isAir() ? plan.get(gun.pos().getX(), gun.pos().getY(), gun.pos().getZ()) : rail;
 	}
 
 	/** A longship's stem: up out of the bow, forward, then curled back over itself. */

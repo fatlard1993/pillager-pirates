@@ -30,6 +30,7 @@
   },
   "suggests": {
     "big-boats-justfatlard": "*",
+    "block-cannon-justfatlard": "*",
     "minicraft-justfatlard": "*",
     "pandorical": "*"
   },
