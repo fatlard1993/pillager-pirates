@@ -29,7 +29,7 @@ Out on open water there are ships now: whole, afloat, and crewed. They are built
 
 ### Installing
 
-Server-side, with [Fabric API](https://modrinth.com/mod/fabric-api). The ships are built entirely from vanilla blocks and mobs, so players connect with an unmodified client and see everything. Pandorical is optional: with it on the server and on a player's client, that player sees the crew in pirate clothes; everyone else sees plain illagers. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
+Server-side, with [Fabric API](https://modrinth.com/mod/fabric-api). The ships are built entirely from vanilla blocks and mobs, so on a server without Pandorical players connect with an unmodified client and see everything. Pandorical is optional: with it on the server the crew wear pirate clothes, and every Java player needs it on their own game to join. Singleplayer works too. It targets the Minecraft, Fabric Loader and Fabric API versions declared in this mod's `gradle.properties`.
 
 ### Finding one
 
