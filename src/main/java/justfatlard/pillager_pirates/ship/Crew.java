@@ -1,6 +1,8 @@
 package justfatlard.pillager_pirates.ship;
 
 import justfatlard.pillager_pirates.PillagerPirates;
+import justfatlard.pillager_pirates.integration.ShipSounds;
+import justfatlard.pillager_pirates.worldgen.ShipStructureRegistration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -43,14 +45,17 @@ public final class Crew {
 	 *
 	 * <p>Crews put aboard before the tag existed are still recognised, by standing inside a ship
 	 * with persistence on, which a passing patrol does not have; they are tagged the first time, so
-	 * the structure is only asked once. Only asked while the chunk under the mob is loaded, so
-	 * this never loads one itself: a crewman that loads ahead of its deck is caught next time.
+	 * the structure is only asked once. Only asked while the chunk under the mob and the one its ship starts in are
+	 * there, so this never waits for one: a crewman that loads ahead of its ship is caught next time.
 	 */
 	public static boolean isCrew(Mob mob, ServerLevel level) {
 		if (mob.entityTags().contains(TAG)) return true;
 		if (!mob.isPersistenceRequired()) return false;
 		BlockPos pos = mob.blockPosition();
-		if (!level.hasChunkAt(pos)) return false;
+		if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return false;
+		for (var entry : level.structureManager().getAllStructuresAt(pos).entrySet()) {
+			if (entry.getKey().type() == ShipStructureRegistration.PIRATE_SHIP && !ShipSounds.startsThere(level, entry.getValue())) return false;
+		}
 		if (level.structureManager().getStructureWithPieceAt(pos, SHIPS) == null) return false;
 		mob.addTag(TAG);
 		return true;
