@@ -10,6 +10,7 @@ import justfatlard.pillager_pirates.integration.Raids;
 import justfatlard.pillager_pirates.ship.ShipType;
 import justfatlard.pillager_pirates.worldgen.PirateShipPiece;
 import justfatlard.village_quests.VillageQuests;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +44,14 @@ final class Attack {
 	private static final String RAIDER = "pillager-pirates-justfatlard.raider";
 	private static final int DAY = 24000;
 
+	private static int shots;
+
+	static {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof CannonShot) shots++;
+		});
+	}
+
 	private final GunsAndRaids game;
 	private final BlockPos quay;
 
@@ -66,13 +75,13 @@ final class Attack {
 		game.check("a sloop has a loaded gun each side", game.get(level -> guns(level).size() == 2 && guns(level).stream().noneMatch(CannonBlockEntity::isEmpty)), "guns " + game.get(level -> guns(level).size()));
 		game.run(level -> player().teleportTo(quay.getX() + 4.5, quay.getY(), quay.getZ() + 0.5));
 		game.face(Direction.EAST);
-		game.check("she leaves a creative player alone", !game.until(160, level -> anyShot(level)), "she fired");
+		game.check("she leaves a creative player alone", !fires(400), "she fired");
 		game.world.getServer().runCommand("gamerule pillager-pirates-justfatlard:ships_fire_on_players false");
 		game.world.getServer().runCommand("gamemode survival @a");
 		game.world.getServer().runCommand("effect give @a minecraft:resistance infinite 4 true");
-		game.check("and everybody, with the rule off", !game.until(160, level -> anyShot(level)), "she fired");
+		game.check("and everybody, with the rule off", !fires(400), "she fired");
 		game.world.getServer().runCommand("gamerule pillager-pirates-justfatlard:ships_fire_on_players true");
-		game.check("she fires on a player who comes near", game.until(400, level -> anyShot(level)), "no shot in twenty seconds");
+		game.check("she fires on a player who comes near", fires(400), "no shot in twenty seconds");
 		game.check("her rail and deck are whole after it", game.get(level -> guns(level).size()) == 2, "a gun is gone");
 		game.world.getServer().runCommand("gamemode creative @a");
 		game.run(level -> {
@@ -164,9 +173,9 @@ final class Attack {
 		game.check("with her crew and her guns", hands >= 3 && game.get(level -> guns(level).size()) == 2, hands + " hands");
 		game.check("a second does not come while she is here", !game.get(level -> Raids.attack(level, mark)), "she came");
 
-		game.check("her guns are quiet at first", !game.until(300, level -> anyShot(level)), "she fired");
+		game.check("her guns are quiet at first", !fires(400), "she fired");
 		later(1200);
-		game.check("then she opens fire", game.until(800, level -> anyShot(level)), "no shot in forty seconds");
+		game.check("then she opens fire", fires(800), "no shot in forty seconds");
 		game.check("and hits somebody", game.until(2400, level -> folk.stream().anyMatch(each -> each.getHealth() < each.getMaxHealth())), "nobody was hurt in two minutes");
 		game.check("no block of the place is broken", game.get(level -> {
 			for (BlockPos at : BlockPos.betweenClosed(quay.offset(-20, -1, -28), quay.offset(10, -1, 28))) if (!level.getBlockState(at).is(Blocks.STONE)) return false;
@@ -203,8 +212,7 @@ final class Attack {
 			return lived;
 		}), "a trader died after a villager had");
 		game.context.waitTicks(40);
-		game.run(level -> level.getEntitiesOfClass(CannonShot.class, new AABB(quay).inflate(90)).forEach(Entity::discard));
-		game.check("she has what she came for and stops firing", !game.until(300, level -> anyShot(level)), "she fired again");
+		game.check("she has what she came for and stops firing", !fires(400), "she fired again");
 
 		game.context.waitTicks(60);
 		game.check("she stays while somebody watches", !game.get(level -> guns(level).isEmpty()), "she went before their eyes");
@@ -293,8 +301,10 @@ final class Attack {
 		return found;
 	}
 
-	private boolean anyShot(ServerLevel level) {
-		return !level.getEntitiesOfClass(CannonShot.class, new AABB(quay).inflate(90)).isEmpty();
+	/** Whether a gun goes off within this long. Each shot is counted as it is fired: one can fly and land between two looks. */
+	private boolean fires(int ticks) {
+		game.run(level -> shots = 0);
+		return game.until(ticks, level -> shots > 0);
 	}
 
 	private static Mob stand(ServerLevel level, EntityType<? extends Mob> type, BlockPos at) {
