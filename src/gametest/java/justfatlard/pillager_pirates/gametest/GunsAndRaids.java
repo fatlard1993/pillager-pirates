@@ -10,6 +10,7 @@ import justfatlard.pillager_pirates.worldgen.PirateShipPiece;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>A tank of deep water is built on flat land with a quay to the west of it, since a flat world has
  * no sea. Every check is made even when one before it fails, and each says so when it passes.
  *
- * <p>Only at the full test level ({@code -Ptest.level=full}).
+ * <p>Only at the full test level ({@code -Ptest.level=full}), or the attack whose world is closed and
+ * opened alone ({@code -Ptest.level=reopened}).
  */
 public final class GunsAndRaids implements FabricClientGameTest {
 	static final int DEEP = 5;
@@ -41,27 +43,59 @@ public final class GunsAndRaids implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		if (!"full".equalsIgnoreCase(System.getProperty("pandorical.test.level", "smoke"))) return;
+		String asked = System.getProperty("pandorical.test.level", "smoke");
+		boolean all = "full".equalsIgnoreCase(asked);
+		if (!all && !"reopened".equalsIgnoreCase(asked)) return;
 		boolean guns = FabricLoader.getInstance().isModLoaded("block-cannon-justfatlard");
 		System.out.println("PIRATES with Block Cannon: " + guns + ", with Village Quests: " + FabricLoader.getInstance().isModLoaded("village-quests-justfatlard"));
 		this.context = context;
 		passed = 0;
 		failed.clear();
-		try (TestSingleplayerContext made = context.worldBuilder().create()) {
-			world = made;
-			world.getConnection().waitForChunksRender();
-			world.getServer().runCommand("gamerule spawn_mobs false");
-			world.getServer().runCommand("time set noon");
-			world.getServer().runCommand("gamemode creative @a");
-			tank();
-			if (guns) new Attack(this).run();
-			else plain();
+		if (all) {
+			try (TestSingleplayerContext made = context.worldBuilder().create()) {
+				begin(made);
+				if (guns) new Attack(this).run();
+				else plain();
+			}
+			// Closing a world still coming out of a pause deadlocks the harness's own tick lock.
+			context.waitTicks(10);
 		}
-		// Closing a world still coming out of a pause deadlocks the harness's own tick lock.
-		context.waitTicks(10);
+		if (guns) closedAndOpened();
 		System.out.println("PIRATES " + passed + " passed, " + failed.size() + " failed");
-		if (passed + failed.size() < (guns ? 20 : 2)) failed.add("only " + (passed + failed.size()) + " checks ran");
+		if (passed + failed.size() < (!guns ? 2 : all ? 46 : 10)) failed.add("only " + (passed + failed.size()) + " checks ran");
 		if (!failed.isEmpty()) throw new AssertionError("pirates: " + String.join("; ", failed));
+	}
+
+	private void begin(TestSingleplayerContext made) {
+		world = made;
+		world.getConnection().waitForChunksRender();
+		world.getServer().runCommand("gamerule spawn_mobs false");
+		world.getServer().runCommand("time set noon");
+		world.getServer().runCommand("gamemode creative @a");
+		tank();
+	}
+
+	/** One attack with its world closed three times: in the warning, while she fires, and once it is over. */
+	private void closedAndOpened() {
+		TestWorldSave save;
+		Attack attack;
+		try (TestSingleplayerContext made = context.worldBuilder().create()) {
+			begin(made);
+			save = made.getWorldSave();
+			attack = new Attack(this);
+			if (!attack.comesIn()) return;
+		}
+		for (Runnable part : List.<Runnable>of(attack::closedInHerWarning, attack::closedAtHerGuns, attack::closedWhenItIsOver)) {
+			context.waitTicks(10);
+			try (TestSingleplayerContext again = save.open()) {
+				world = again;
+				world.getConnection().waitForChunksRender();
+				face(Direction.EAST);
+				part.run();
+				context.waitTicks(20);
+			}
+		}
+		context.waitTicks(10);
 	}
 
 	/** Without Block Cannon a ship has her rails and nothing else changes. */

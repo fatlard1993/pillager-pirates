@@ -246,6 +246,58 @@ final class Attack {
 		game.check("though she would have, unseen", tries(folk), "there was nowhere she would lie, so the two before prove nothing");
 	}
 
+	// --- An attack in a world that is closed and opened again ---
+
+	private int hands;
+
+	/** Brings her in on four villagers. Whether she came. */
+	boolean comesIn() {
+		// Then only a ship still known to be attacking has anybody to fire at.
+		game.world.getServer().runCommand("gamerule pillager-pirates-justfatlard:ships_fire_on_players false");
+		game.world.getServer().runCommand("effect give @a minecraft:resistance infinite 4 true");
+		game.world.getServer().runCommand("gamemode survival @a");
+		game.face(Direction.WEST);
+		boolean came = tries(game.get(level -> {
+			List<Villager> all = new ArrayList<>();
+			for (int i = 0; i < 4; i++) all.add((Villager) stand(level, EntityTypes.VILLAGER, quay.offset(6, 0, i * 6 - 9)));
+			return all;
+		}));
+		game.face(Direction.EAST);
+		game.context.waitTicks(20);
+		hands = game.get(level -> raiders(level).size());
+		game.check("a sloop comes in, and her world is closed", came && hands >= 3, came ? hands + " hands" : "there was nowhere she would lie");
+		return came;
+	}
+
+	void closedInHerWarning() {
+		// Long enough for one lost on the way to be gone.
+		game.context.waitTicks(100);
+		game.check("closed in her warning, she is there with all her crew", game.get(level -> raiders(level).size() == hands && guns(level).size() == 2),
+			game.get(level -> raiders(level).size() + " of " + hands + " hands, " + guns(level).size() + " guns"));
+		later(1200);
+		game.check("and opens fire when it is up", fires(800), "no shot in forty seconds");
+	}
+
+	void closedAtHerGuns() {
+		game.check("closed at her guns, she goes on firing", fires(800), "no shot in forty seconds");
+		game.check("and one villager can die", game.get(level -> !struck(level, folk(level).getFirst())), "nobody can");
+	}
+
+	void closedWhenItIsOver() {
+		game.check("closed after that death, her guns stay quiet", !fires(400), "she fired again");
+		game.check("she is there while somebody watches", game.get(level -> guns(level).size()) == 2, "she went before their eyes");
+		int left = game.get(level -> raiders(level).isEmpty() ? 0 : folk(level).size());
+		game.check("and that death is still the last", left > 0 && game.get(level -> folk(level).stream().allMatch(each -> struck(level, each))), left + " were left, and another died");
+		game.face(Direction.WEST);
+		game.check("and gone when nobody does", game.until(200, level -> guns(level).isEmpty() && raiders(level).isEmpty()), "she is still there");
+		Map<BlockPos, BlockState> odd = game.get(game::water);
+		game.check("with nothing left behind", odd.isEmpty(), odd.size() + " blocks left, such as " + odd.entrySet().stream().findFirst());
+	}
+
+	private List<Villager> folk(ServerLevel level) {
+		return level.getEntitiesOfClass(Villager.class, new AABB(quay).inflate(30), LivingEntity::isAlive);
+	}
+
 	/** Several goes, since where she looks for water is chance. */
 	private boolean tries(List<Villager> folk) {
 		return game.get(level -> {
