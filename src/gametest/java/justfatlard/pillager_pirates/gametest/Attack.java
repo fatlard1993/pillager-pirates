@@ -11,6 +11,7 @@ import justfatlard.pillager_pirates.ship.ShipType;
 import justfatlard.pillager_pirates.worldgen.PirateShipPiece;
 import justfatlard.village_quests.VillageQuests;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -45,10 +47,20 @@ final class Attack {
 	private static final int DAY = 24000;
 
 	private static int shots;
+	/** Whose water is watched for being loaded, and in how many ticks it was. */
+	private static Attack letGo;
+	private static int lookedAt;
+	private static int broughtBack;
 
 	static {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof CannonShot) shots++;
+		});
+		// After the attack's own look at the level each tick, so land that asked for would still be there.
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (letGo == null || level.dimension() != Level.OVERWORLD) return;
+			lookedAt++;
+			if (letGo.loaded(level) > 0) broughtBack++;
 		});
 	}
 
@@ -274,13 +286,44 @@ final class Attack {
 		game.context.waitTicks(100);
 		game.check("closed in her warning, she is there with all her crew", game.get(level -> raiders(level).size() == hands && guns(level).size() == 2),
 			game.get(level -> raiders(level).size() + " of " + hands + " hands, " + guns(level).size() + " guns"));
+		outOfSightOfHer();
 		later(1200);
 		game.check("and opens fire when it is up", fires(800), "no shot in forty seconds");
 	}
 
+	/** Far enough off that her water is let go of, and near enough to count as there. */
+	private void outOfSightOfHer() {
+		int whole = game.get(this::loaded);
+		int far = game.context.computeOnClient(client -> client.options.renderDistance().get());
+		game.run(level -> player().teleportTo(quay.getX() - 80.5, quay.getY() - GunsAndRaids.DEEP, quay.getZ() + 0.5));
+		game.context.runOnClient(client -> client.options.renderDistance().set(2));
+		boolean gone = game.until(600, level -> loaded(level) == 0);
+		game.run(level -> {
+			lookedAt = 0;
+			broughtBack = 0;
+			letGo = this;
+		});
+		game.context.waitTicks(100);
+		game.run(level -> letGo = null);
+		game.check("nothing brings it back while nobody is by it", gone && lookedAt >= 90 && broughtBack == 0, "loaded in " + broughtBack + " of " + lookedAt + " ticks");
+		game.run(level -> player().teleportTo(quay.getX() - 14.5, quay.getY(), quay.getZ() + 0.5));
+		game.context.runOnClient(client -> client.options.renderDistance().set(far));
+		boolean back = game.until(600, level -> loaded(level) == whole && !raiders(level).isEmpty());
+		game.check("her water can be let go of and come back to", gone && back, gone ? "she never came back" : "it stayed loaded");
+	}
+
+	/** How many chunks of the water she can lie in are loaded, without asking for any. */
+	private int loaded(ServerLevel level) {
+		int found = 0;
+		for (int x = quay.getX() + 11 >> 4; x <= quay.getX() + 57 >> 4; x++) {
+			for (int z = quay.getZ() - 30 >> 4; z <= quay.getZ() + 30 >> 4; z++) if (level.getChunkSource().getChunkNow(x, z) != null) found++;
+		}
+		return found;
+	}
+
 	void closedAtHerGuns() {
 		game.check("closed at her guns, she goes on firing", fires(800), "no shot in forty seconds");
-		game.check("and one villager can die", game.get(level -> !struck(level, folk(level).getFirst())), "nobody can");
+		game.check("and one villager can die", game.get(level -> !raiders(level).isEmpty() && !struck(level, folk(level).getFirst())), "nobody can");
 	}
 
 	void closedWhenItIsOver() {

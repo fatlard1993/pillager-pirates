@@ -166,7 +166,8 @@ public final class Raids {
 			return;
 		}
 		boolean off = !level.getGameRules().get(PirateRules.ATTACK_VILLAGES) || level.getDifficulty() == Difficulty.PEACEFUL;
-		if (!here || off || witnesses(level, raid.place, WITNESS).isEmpty() || raid.phase == Phase.FIRING && now - raid.since > PATIENCE) {
+		// Her water not being loaded is no reason: it is still to come for a moment whenever a world is opened.
+		if (off || witnesses(level, raid.place, WITNESS).isEmpty() || raid.phase == Phase.FIRING && now - raid.since > PATIENCE) {
 			log.turn(raid, Phase.LEAVING, now);
 		} else if (raid.phase == Phase.COMING && now - raid.since >= WARNING) {
 			log.turn(raid, Phase.FIRING, now);
