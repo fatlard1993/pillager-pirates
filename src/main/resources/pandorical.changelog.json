@@ -4,6 +4,10 @@
   ],
   "group": "The world",
   "versions": {
+    "1.3.0": [
+      "With Block Cannon installed, pirate ships carry guns and fire on whoever comes near, with a horn first. Ships already in your world stay as they are.",
+      "Now and then a sloop comes in to attack a village or a tradeship. A horn gives a minute's warning, no block is broken, and she leaves once she has killed one villager."
+    ],
     "1.2.11": [
       "Going fast into new land no longer stops the server while it asks whether you are aboard a ship."
     ],
