@@ -4,6 +4,9 @@
   ],
   "group": "The world",
   "versions": {
+    "1.2.11": [
+      "Going fast into new land no longer stops the server while it asks whether you are aboard a ship."
+    ],
     "1.2.10": [
       "A pirate ship that has sailed away with Big Boats goes quiet at the spot she left, rather than creaking over empty water."
     ],
